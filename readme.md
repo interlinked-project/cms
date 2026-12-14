@@ -3,12 +3,12 @@
 A content management system with no database of yours: the list of pages
 lives on a public ledger, and their files on storage servers.
 
-You publish a page or a lesson. Its files go to
+You publish a page or any other content. Its files go to
 [storage](https://github.com/interlinked-project/storage) servers, and a
 contract on [Stellar](https://stellar.org) records its title and the
-fingerprint of each file. Any program can then find and read it, and check that
-the files were not changed. A part can be encrypted, so that only the people
-you appoint can open it.
+fingerprint of each file. Any program can then find and read it, and check
+that the files were not changed. A part can be encrypted, so that only the
+people you appoint can open it.
 
 It is early work, tried on testnet only and not audited.
 
@@ -17,7 +17,7 @@ It is early work, tried on testnet only and not audited.
 One contract belongs to one app or site, and one admin writes to it. Anyone
 may read all of it.
 
-- **Documents**, such as pages or lessons: a key, a version, a type, a title,
+- **Documents**, such as pages: a key, a version, a type, a title,
   and the fingerprints of a free file and a sealed one. At most 500.
 - **Operators**: up to 10 addresses that may open sealed files. Each gets the
   owner's keys, locked so that only that operator can open them.

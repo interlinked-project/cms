@@ -23,13 +23,13 @@ func (k Keys) At(number int) ([]byte, error) {
 	return k[number-1], nil
 }
 
-// DeriveKeys works out the first count keys of a collection, such as one
-// course, from the owner's seed.
+// DeriveKeys works out the first count keys of one collection of documents
+// from the owner's seed. An app with keys of its own passes those instead.
 func DeriveKeys(seed []byte, collection string, count int) Keys {
-	keys := Keys{MAC(seed, "course key", collection)}
+	keys := Keys{MAC(seed, "content key", collection)}
 	for n := 2; n <= count; n++ {
 		keys = append(
-			keys, MAC(seed, "course key", collection, strconv.Itoa(n)),
+			keys, MAC(seed, "content key", collection, strconv.Itoa(n)),
 		)
 	}
 	return keys

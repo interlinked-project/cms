@@ -17,7 +17,7 @@ const MAX_NAME: u32 = 80;
 const MAX_TITLE: u32 = 200;
 const MAX_LOCKED: u32 = 256;
 
-/// One document, such as a page or a lesson.
+/// One document, such as a page.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Document {

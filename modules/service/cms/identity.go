@@ -79,7 +79,7 @@ func LockTo(boxKey string, secret []byte) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	sealed, err := Seal(MAC(shared, "course key"), secret, boxKey)
+	sealed, err := Seal(MAC(shared, "locked key"), secret, boxKey)
 	if err != nil {
 		return "", err
 	}
@@ -100,5 +100,5 @@ func (i Identity) Unlock(locked string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return Unseal(MAC(shared, "course key"), raw[32:], i.BoxKey())
+	return Unseal(MAC(shared, "locked key"), raw[32:], i.BoxKey())
 }

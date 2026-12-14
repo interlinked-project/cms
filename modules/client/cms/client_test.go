@@ -77,9 +77,9 @@ func TestPublishAndRead(t *testing.T) {
 	seed := make([]byte, cms.SeedSize)
 	owner := Publisher{
 		Reader: Reader{Ledger: m, Storage: m},
-		Keys:   cms.DeriveKeys(seed, "greek", 2),
+		Keys:   cms.DeriveKeys(seed, "site", 2),
 	}
-	d, err := owner.Publish(ctx, "lesson/one", Content{
+	d, err := owner.Publish(ctx, "page/one", Content{
 		Free: []byte("open"), Sealed: []byte("paid"),
 	})
 	if err != nil || d.Version != 1 || d.KeyNumber != 2 {
@@ -88,7 +88,7 @@ func TestPublishAndRead(t *testing.T) {
 	if string(m.blobs[d.Sealed]) == "paid" {
 		t.Fatal("the sealed file is readable")
 	}
-	if _, free, err := owner.Free(ctx, "lesson/one"); string(free) != "open" {
+	if _, free, err := owner.Free(ctx, "page/one"); string(free) != "open" {
 		t.Fatal(string(free), err)
 	}
 
@@ -104,7 +104,7 @@ func TestPublishAndRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	paid, err := owner.Sealed(ctx, "lesson/one", keys)
+	paid, err := owner.Sealed(ctx, "page/one", keys)
 	if err != nil || string(paid) != "paid" {
 		t.Fatal(string(paid), err)
 	}
