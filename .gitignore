@@ -1,0 +1,14 @@
+.env
+*.env
+!*.env.example
+target/
+/bin/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Go
+*.exe
+.env*
+data*/
