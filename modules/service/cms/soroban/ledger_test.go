@@ -3,6 +3,8 @@ package soroban
 import (
 	"testing"
 
+	"github.com/stellar/go/xdr"
+
 	"github.com/interlinked-project/cms/modules/service/cms"
 )
 
@@ -28,5 +30,17 @@ func TestDocumentAsTheContractTakesIt(t *testing.T) {
 	}
 	if _, err := document(cms.Document{Free: "ab"}); err == nil {
 		t.Fatal("a short fingerprint passed")
+	}
+}
+
+func TestOnlyATextEntryIsRead(t *testing.T) {
+	entry := func(kind string) xdr.ScVal {
+		return vector(symbol(kind), structure(field{"value", text("x")}))
+	}
+	if got, err := textEntry(entry("Text")); got != "x" || err != nil {
+		t.Fatal(got, err)
+	}
+	if _, err := textEntry(entry("Binary")); err == nil {
+		t.Fatal("a binary entry passed")
 	}
 }

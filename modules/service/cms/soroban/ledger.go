@@ -3,6 +3,7 @@ package soroban
 import (
 	"context"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -120,6 +121,53 @@ func (c *Client) RemoveOperator(
 	return c.invoke(
 		ctx, who, "remove_operator", []xdr.ScVal{addressValue(a)},
 	)
+}
+
+func (c *Client) Config(
+	ctx context.Context, key string,
+) (string, bool, error) {
+	v, err := c.readCall(ctx, "get_config", text(key))
+	if err != nil && strings.Contains(err.Error(), notFound) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	value, err := textEntry(v)
+	return value, err == nil, err
+}
+
+// textEntry reads the contract's ConfigEntry::Text: the variant's name, then
+// the entry.
+func textEntry(v xdr.ScVal) (string, error) {
+	var r reader
+	parts := r.vector(v)
+	if r.err != nil {
+		return "", r.err
+	}
+	if len(parts) != 2 || parts[0].Sym == nil || *parts[0].Sym != "Text" {
+		return "", errors.New("the entry is not a text one")
+	}
+	value := r.text(r.fields(parts[1])["value"])
+	return value, r.err
+}
+
+func (c *Client) SetConfig(
+	ctx context.Context, who cms.Signer, key, value, contentType string,
+) error {
+	return c.invoke(ctx, who, "set_config", []xdr.ScVal{
+		text(key), text(value), text(contentType),
+	})
+}
+
+func (c *Client) SetAdmin(
+	ctx context.Context, who cms.Signer, admin string,
+) error {
+	a, err := anyAddress(admin)
+	if err != nil {
+		return err
+	}
+	return c.invoke(ctx, who, "set_admin", []xdr.ScVal{addressValue(a)})
 }
 
 // void is how the contract writes "none".

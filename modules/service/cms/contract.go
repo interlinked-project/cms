@@ -40,6 +40,14 @@ type Ledger interface {
 	Operators(ctx context.Context) ([]Appointment, error)
 	Appoint(ctx context.Context, who Signer, a Appointment) error
 	RemoveOperator(ctx context.Context, who Signer, operator string) error
+	// Config reads a text entry; false when there is none by that key
+	Config(ctx context.Context, key string) (string, bool, error)
+	SetConfig(
+		ctx context.Context, who Signer, key, value, contentType string,
+	) error
+	// SetAdmin hands the CMS to another address. The one who signs can write
+	// no more, and only the new admin can hand it back.
+	SetAdmin(ctx context.Context, who Signer, admin string) error
 }
 
 // Storage keeps the files: the storage client is one.

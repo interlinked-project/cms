@@ -61,6 +61,20 @@ func (m *memory) RemoveOperator(
 	return nil
 }
 
+func (m *memory) Config(context.Context, string) (string, bool, error) {
+	return "", false, nil
+}
+
+func (m *memory) SetConfig(
+	context.Context, cms.Signer, string, string, string,
+) error {
+	return nil
+}
+
+func (m *memory) SetAdmin(context.Context, cms.Signer, string) error {
+	return nil
+}
+
 func (m *memory) PutBlob(_ context.Context, data []byte) (string, error) {
 	name := string(rune('a' + len(m.blobs)))
 	m.blobs[name] = data
