@@ -5,7 +5,7 @@ use soroban_sdk::{vec, String};
 fn setup(env: &Env) -> MobileConfigClient<'_> {
     let admin = Address::generate(env);
     let app = String::from_str(env, "test");
-    let id = env.register(MobileConfig, (admin, app));
+    let id = env.register(MobileConfig, (admin.clone(), app));
     MobileConfigClient::new(env, &id)
 }
 
@@ -68,4 +68,16 @@ fn only_the_admin_writes() {
     assert!(cms.try_appoint(&operator, &vec![&env]).is_err());
     assert_eq!(cms.list_documents().len(), 0);
     assert!(!cms.is_operator(&operator));
+}
+
+#[test]
+fn the_admin_can_be_read_and_handed_over() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let cms = setup(&env);
+    let first = cms.admin();
+    let next = Address::generate(&env);
+    assert_ne!(first, next);
+    cms.set_admin(&next);
+    assert_eq!(cms.admin(), next);
 }

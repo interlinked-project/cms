@@ -71,6 +71,8 @@ func (m *memory) SetConfig(
 	return nil
 }
 
+func (m *memory) Admin(context.Context) (string, error) { return "", nil }
+
 func (m *memory) SetAdmin(context.Context, cms.Signer, string) error {
 	return nil
 }

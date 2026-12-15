@@ -48,6 +48,8 @@ type Ledger interface {
 	// SetAdmin hands the CMS to another address. The one who signs can write
 	// no more, and only the new admin can hand it back.
 	SetAdmin(ctx context.Context, who Signer, admin string) error
+	// Admin is who may write now
+	Admin(ctx context.Context) (string, error)
 }
 
 // Storage keeps the files: the storage client is one.

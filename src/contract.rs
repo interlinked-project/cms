@@ -25,6 +25,11 @@ impl MobileConfig {
         Ok(())
     }
 
+    /// Who writes now, so a handover by `set_admin` can be checked.
+    pub fn admin(env: Env) -> Result<Address, Error> {
+        env.storage().persistent().get(&ADMIN).ok_or(Error::NotFound)
+    }
+
     pub fn app_id(env: Env) -> String {
         env.storage()
             .persistent()

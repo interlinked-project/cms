@@ -160,6 +160,16 @@ func (c *Client) SetConfig(
 	})
 }
 
+func (c *Client) Admin(ctx context.Context) (string, error) {
+	v, err := c.readCall(ctx, "admin")
+	if err != nil {
+		return "", err
+	}
+	var r reader
+	a := r.address(v)
+	return a, r.err
+}
+
 func (c *Client) SetAdmin(
 	ctx context.Context, who cms.Signer, admin string,
 ) error {
