@@ -3,6 +3,7 @@ package soroban
 import (
 	"testing"
 
+	"github.com/stellar/go/strkey"
 	"github.com/stellar/go/xdr"
 
 	"github.com/interlinked-project/cms/modules/service/cms"
@@ -42,5 +43,20 @@ func TestOnlyATextEntryIsRead(t *testing.T) {
 	}
 	if _, err := textEntry(entry("Binary")); err == nil {
 		t.Fatal("a binary entry passed")
+	}
+}
+
+func TestTheOperatorAuthorityMayBeNone(t *testing.T) {
+	void := xdr.ScVal{Type: xdr.ScValTypeScvVoid}
+	if got, err := optionalAddress(void); got != "" || err != nil {
+		t.Fatal("none read as", got, err)
+	}
+	clan := strkey.MustEncode(strkey.VersionByteContract, make([]byte, 32))
+	a, err := anyAddress(clan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := optionalAddress(addressValue(a)); got != clan || err != nil {
+		t.Fatal(got, err)
 	}
 }

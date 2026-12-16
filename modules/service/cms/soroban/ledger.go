@@ -180,6 +180,42 @@ func (c *Client) SetAdmin(
 	return c.invoke(ctx, who, "set_admin", []xdr.ScVal{addressValue(a)})
 }
 
+func (c *Client) OperatorAuthority(ctx context.Context) (string, error) {
+	v, err := c.readCall(ctx, "operator_authority")
+	if err != nil {
+		return "", err
+	}
+	return optionalAddress(v)
+}
+
+// optionalAddress reads an address the contract may have left out.
+func optionalAddress(v xdr.ScVal) (string, error) {
+	if v.Type == xdr.ScValTypeScvVoid {
+		return "", nil
+	}
+	var r reader
+	a := r.address(v)
+	return a, r.err
+}
+
+func (c *Client) SetOperatorAuthority(
+	ctx context.Context, who cms.Signer, authority string,
+) error {
+	a, err := anyAddress(authority)
+	if err != nil {
+		return err
+	}
+	return c.invoke(
+		ctx, who, "set_operator_authority", []xdr.ScVal{addressValue(a)},
+	)
+}
+
+func (c *Client) TakeBackOperatorAuthority(
+	ctx context.Context, who cms.Signer,
+) error {
+	return c.invoke(ctx, who, "take_back_operator_authority", nil)
+}
+
 // void is how the contract writes "none".
 var void = xdr.ScVal{Type: xdr.ScValTypeScvVoid}
 

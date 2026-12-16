@@ -77,6 +77,22 @@ func (m *memory) SetAdmin(context.Context, cms.Signer, string) error {
 	return nil
 }
 
+func (m *memory) OperatorAuthority(context.Context) (string, error) {
+	return "", nil
+}
+
+func (m *memory) SetOperatorAuthority(
+	context.Context, cms.Signer, string,
+) error {
+	return nil
+}
+
+func (m *memory) TakeBackOperatorAuthority(
+	context.Context, cms.Signer,
+) error {
+	return nil
+}
+
 func (m *memory) PutBlob(_ context.Context, data []byte) (string, error) {
 	name := string(rune('a' + len(m.blobs)))
 	m.blobs[name] = data

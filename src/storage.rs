@@ -1,12 +1,14 @@
-use soroban_sdk::{
-    contracttype, symbol_short, Address, Bytes, String, Symbol,
-};
+use soroban_sdk::{contracttype, symbol_short, Address, Bytes, String, Symbol};
 
 /// Admin is the address allowed to write config entries and manage the contract.
 pub(crate) const ADMIN: Symbol = symbol_short!("Admin");
 
 /// AppId identifies which mobile app this contract instance holds config for.
 pub(crate) const APP_ID: Symbol = symbol_short!("AppId");
+
+/// OpAuth is the address that alone may appoint and remove operators, once
+/// the owner has set one. Absent: the admin does. Value is an Address.
+pub(crate) const OPERATOR_AUTHORITY: Symbol = symbol_short!("OpAuth");
 
 /// CfgVer is a global counter bumped on every write. Value is a u32.
 /// Lets a mobile client cheaply poll for "did anything change" before

@@ -4,6 +4,7 @@ use crate::document::{Appointment, Document, Documents};
 use crate::error::Error;
 use crate::storage::{
     ConfigEntry, StorageKey, ADMIN, APIKEY_V1, APP_ID, CFG_VER, KEY_INDEX_BINARY, KEY_INDEX_TEXT,
+    OPERATOR_AUTHORITY,
 };
 use crate::upgrade::UpgradeableContract;
 use soroban_sdk::{contract, contractimpl, Address, Bytes, BytesN, Env, Map, String, Vec};
@@ -27,7 +28,10 @@ impl MobileConfig {
 
     /// Who writes now, so a handover by `set_admin` can be checked.
     pub fn admin(env: Env) -> Result<Address, Error> {
-        env.storage().persistent().get(&ADMIN).ok_or(Error::NotFound)
+        env.storage()
+            .persistent()
+            .get(&ADMIN)
+            .ok_or(Error::NotFound)
     }
 
     pub fn app_id(env: Env) -> String {
@@ -113,10 +117,7 @@ impl MobileConfig {
     }
 
     /// Writes the next version of a document. Requires admin auth.
-    pub fn put_document(
-        env: Env,
-        document: Document,
-    ) -> Result<(), Error> {
+    pub fn put_document(env: Env, document: Document) -> Result<(), Error> {
         Documents::put_document(env, document)
     }
 
@@ -135,17 +136,38 @@ impl MobileConfig {
 
     /// Appoints an operator, or replaces the keys of one already
     /// appointed. Requires admin auth.
-    pub fn appoint(
-        env: Env,
-        operator: Address,
-        locked_keys: Vec<Bytes>,
-    ) -> Result<(), Error> {
+    pub fn appoint(env: Env, operator: Address, locked_keys: Vec<Bytes>) -> Result<(), Error> {
         Documents::appoint(env, operator, locked_keys)
     }
 
     /// Requires admin auth.
     pub fn remove_operator(env: Env, operator: Address) -> Result<(), Error> {
         Documents::remove_operator(env, operator)
+    }
+
+    /// Hands the operator list to another address, for example a clan's
+    /// contract. From then on only that address appoints and removes. The
+    /// admin keeps everything else and can always take it back. Requires
+    /// admin auth.
+    pub fn set_operator_authority(env: Env, authority: Address) -> Result<(), Error> {
+        Config::require_admin(&env)?;
+        env.storage()
+            .persistent()
+            .set(&OPERATOR_AUTHORITY, &authority);
+        Ok(())
+    }
+
+    /// Takes the operator list back: the admin appoints and removes again.
+    /// Requires admin auth, never the authority's, so it cannot be refused.
+    pub fn take_back_operator_authority(env: Env) -> Result<(), Error> {
+        Config::require_admin(&env)?;
+        env.storage().persistent().remove(&OPERATOR_AUTHORITY);
+        Ok(())
+    }
+
+    /// Who alone may appoint and remove operators. None: the admin does.
+    pub fn operator_authority(env: Env) -> Option<Address> {
+        env.storage().persistent().get(&OPERATOR_AUTHORITY)
     }
 
     pub fn operators(env: Env) -> Vec<Appointment> {

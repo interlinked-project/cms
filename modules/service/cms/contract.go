@@ -50,6 +50,15 @@ type Ledger interface {
 	SetAdmin(ctx context.Context, who Signer, admin string) error
 	// Admin is who may write now
 	Admin(ctx context.Context) (string, error)
+	// SetOperatorAuthority hands the operator list to another address, such
+	// as a clan's contract: from then on only it appoints and removes. The
+	// admin writes all else and can always take it back.
+	SetOperatorAuthority(ctx context.Context, who Signer, authority string) error
+	// TakeBackOperatorAuthority is signed by the admin, never the authority.
+	TakeBackOperatorAuthority(ctx context.Context, who Signer) error
+	// OperatorAuthority is who alone appoints and removes operators, or ""
+	// when the admin does.
+	OperatorAuthority(ctx context.Context) (string, error)
 }
 
 // Storage keeps the files: the storage client is one.

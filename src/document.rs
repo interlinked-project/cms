@@ -4,10 +4,8 @@
 //! Everything here is public and names no reader.
 use crate::config::Config;
 use crate::error::Error;
-use crate::storage::StorageKey;
-use soroban_sdk::{
-    contracttype, Address, Bytes, BytesN, Env, String, Vec,
-};
+use crate::storage::{StorageKey, OPERATOR_AUTHORITY};
+use soroban_sdk::{contracttype, Address, Bytes, BytesN, Env, String, Vec};
 
 /// Keeps the list of keys within one ledger entry.
 pub const MAX_DOCUMENTS: u32 = 500;
@@ -52,9 +50,7 @@ impl Documents {
         if document.key.len() == 0 || document.key.len() > MAX_NAME {
             return Err(Error::InvalidKey);
         }
-        if document.type_ref.len() > MAX_NAME
-            || document.title.len() > MAX_TITLE
-        {
+        if document.type_ref.len() > MAX_NAME || document.title.len() > MAX_TITLE {
             return Err(Error::TooLarge);
         }
         let key = StorageKey::Document(document.key.clone());
@@ -107,17 +103,28 @@ impl Documents {
         Ok(())
     }
 
-    /// Appoints an operator, or replaces the keys of one already appointed.
-    /// Requires admin auth.
-    pub fn appoint(
-        env: Env,
-        operator: Address,
-        locked_keys: Vec<Bytes>,
-    ) -> Result<(), Error> {
-        Config::require_admin(&env)?;
-        if locked_keys.len() > MAX_KEYS
-            || locked_keys.iter().any(|k| k.len() > MAX_LOCKED)
+    /// Who may change the operator list: the operator authority if the owner
+    /// has set one, otherwise the admin. When one is set the admin cannot
+    /// appoint or remove, but can always take the authority back.
+    fn require_operator_authority(env: &Env) -> Result<(), Error> {
+        match env
+            .storage()
+            .persistent()
+            .get::<_, Address>(&OPERATOR_AUTHORITY)
         {
+            Some(authority) => {
+                authority.require_auth();
+                Ok(())
+            }
+            None => Config::require_admin(env),
+        }
+    }
+
+    /// Appoints an operator, or replaces the keys of one already appointed.
+    /// Requires the operator authority if there is one, else admin auth.
+    pub fn appoint(env: Env, operator: Address, locked_keys: Vec<Bytes>) -> Result<(), Error> {
+        Self::require_operator_authority(&env)?;
+        if locked_keys.len() > MAX_KEYS || locked_keys.iter().any(|k| k.len() > MAX_LOCKED) {
             return Err(Error::TooLarge);
         }
         let mut all = operator_list(&env);
@@ -138,10 +145,11 @@ impl Documents {
         Ok(())
     }
 
-    /// Requires admin auth. What an operator could open before stays opened:
+    /// Requires the operator authority if there is one, else admin auth. What
+    /// an operator could open before stays opened:
     /// seal what is new with a new key.
     pub fn remove_operator(env: Env, operator: Address) -> Result<(), Error> {
-        Config::require_admin(&env)?;
+        Self::require_operator_authority(&env)?;
         let mut all = operator_list(&env);
         let Some(at) = all.first_index_of(&operator) else {
             return Err(Error::NotFound);
@@ -181,8 +189,7 @@ fn operator_list(env: &Env) -> Vec<Address> {
 /// Keeps everything in this file from being archived.
 pub(crate) fn extend_ttl(env: &Env) {
     let max = env.storage().max_ttl();
-    let mut keys =
-        Vec::from_array(env, [StorageKey::Documents, StorageKey::Operators]);
+    let mut keys = Vec::from_array(env, [StorageKey::Documents, StorageKey::Operators]);
     for key in Documents::list_documents(env.clone()).iter() {
         keys.push_back(StorageKey::Document(key));
     }
